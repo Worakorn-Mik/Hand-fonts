@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HandFont — handwriting → font</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">✍️</span>
+    <div>
+      <div class="brand-name">HandFont</div>
+      <div class="brand-tag" data-i18n="tagline">turn your handwriting into a real font</div>
+    </div>
+  </div>
+  <div class="topctrl">
+    <label class="field"><span data-i18n="charsetLabel">Characters</span>
+      <select id="charset">
+        <option value="both" data-i18n="cs.both">Thai + English</option>
+        <option value="english" data-i18n="cs.english">English</option>
+        <option value="thai" data-i18n="cs.thai">Thai</option>
+      </select>
+    </label>
+    <button id="langToggle" class="lang" title="ไทย / English"><span class="flag">🌐</span> <b id="langLabel">ไทย</b></button>
+  </div>
+</header>
+
+<main>
+  <p class="intro" data-i18n-html="intro"></p>
+
+  <div class="tabs">
+    <button class="tab active" data-panel="panel-draw" data-i18n="tab.draw">Draw letters</button>
+    <button class="tab" data-panel="panel-sheet" data-i18n="tab.sheet">Printed sheet</button>
+  </div>
+
+  <section id="panel-draw" class="panel active">
+    <div class="panel-bar">
+      <span class="hint" data-i18n="gridHint">Tip: the more samples per letter, the more natural the result.</span>
+      <span class="spacer"></span>
+      <span id="count" class="count">0 / 0</span>
+    </div>
+    <div id="grid" class="grid"></div>
+  </section>
+
+  <section id="panel-sheet" class="panel">
+    <p class="sheet-intro" data-i18n="sheet.intro">Prefer pen and paper? Print a template, fill it in, and upload it.</p>
+    <ol class="sheet-steps">
+      <li><span data-i18n="sheet.1">Download the template and print it.</span>
+        <button id="tplBtn" class="btn primary sm" data-i18n="sheet.tpl">Download template</button></li>
+      <li data-i18n="sheet.2">Write one character per box with a dark pen.</li>
+      <li><span data-i18n="sheet.3">Scan or photograph it flat, then upload.</span>
+        <label class="btn primary sm filelabel"><span data-i18n="sheet.upload">Upload filled sheet</span><input type="file" id="sheetInput" accept="image/*" hidden></label></li>
+    </ol>
+    <p class="muted small" data-i18n="sheet.note"></p>
+  </section>
+
+  <section class="build">
+    <div class="build-row">
+      <label class="field"><span data-i18n="build.name">Font name</span>
+        <input type="text" id="fontName" value="MyHandwriting" maxlength="40"></label>
+      <button id="buildBtn" class="btn primary" disabled data-i18n="build.build">Build font</button>
+      <a id="downloadBtn" class="btn download disabled" download data-i18n="build.download">Download .ttf</a>
+    </div>
+    <p id="status" class="status" data-i18n="status.start">Draw at least one letter, then build your font.</p>
+  </section>
+
+  <section class="preview-card">
+    <div class="preview-head">
+      <div>
+        <h3 data-i18n="preview.title">Live preview</h3>
+        <small data-i18n="preview.sub">it varies as you type — like a real hand</small>
+      </div>
+      <button id="shuffleBtn" class="btn ghost" data-i18n="preview.shuffle">⤮ Shuffle</button>
+    </div>
+    <div class="preview-controls">
+      <label class="slider"><span data-i18n="preview.variation">Variation</span>
+        <input type="range" id="variation" min="0" max="100" value="42"></label>
+      <label class="slider"><span data-i18n="preview.line">Line spacing</span>
+        <input type="range" id="lineVar" min="0" max="100" value="45"></label>
+    </div>
+    <textarea id="previewInput" spellcheck="false"></textarea>
+    <div id="previewOut" class="preview-out" aria-live="off"></div>
+  </section>
+
+  <section class="notes">
+    <h3 data-i18n="notes.title">How real does it look?</h3>
+    <ul>
+      <li data-i18n-html="notes.1"></li>
+      <li data-i18n-html="notes.2"></li>
+      <li data-i18n-html="notes.3"></li>
+    </ul>
+  </section>
+</main>
+
+<footer data-i18n="foot"></footer>
+
+<!-- editor modal -->
+<div id="editor" class="editor-overlay" hidden>
+  <div class="editor">
+    <div class="editor-top">
+      <div class="editor-title"><span data-i18n="editor.title">Editing</span>
+        <span id="editorGlyph" class="editor-glyph"></span></div>
+      <div class="editor-tools">
+        <label class="slider sm"><span data-i18n="editor.pen">Pen</span><input type="range" id="pen" min="3" max="18" value="7"></label>
+        <label class="chk"><input type="checkbox" id="erase"> <span data-i18n="editor.eraser">Eraser</span></label>
+      </div>
+      <button id="editorClose" class="btn ghost sm" data-i18n="editor.done">Done</button>
+    </div>
+    <p class="editor-hint muted" data-i18n="editor.hint"></p>
+    <div id="samples" class="samples"></div>
+    <div class="editor-nav">
+      <button id="prevGlyph" class="btn ghost" data-i18n="editor.prev">‹ Previous</button>
+      <button id="nextGlyph" class="btn ghost" data-i18n="editor.next">Next ›</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/charset.js"></script>
+<script src="js/trace.js"></script>
+<script src="js/fontbuilder.js"></script>
+<script src="js/template.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
